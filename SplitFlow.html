@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SplitFlow - Bill Splitter & Shared Expense Tracker</title>
+  <meta name="description" content="Split bills equally or in custom proportions, itemize receipts, track shared group expenses, and export PDF reports." />
+  <meta property="og:title" content="SplitFlow - Bill Splitter & Shared Expense Tracker" />
+  <meta property="og:description" content="Split bills equally or in custom proportions, itemize receipts, track shared group expenses, and export PDF reports." />
+  <link rel="stylesheet" href="./SplitFlow.css" />
+</head>
+<body>
+  <!-- Dedicated Print-Only Report Header (Visible only when exporting/printing to PDF) -->
+  <div id="printOnlyHeader" class="print-only-header"></div>
+
+  <!-- App Header & Navigation (3-Zone Top Bar Contract) -->
+  <header class="app-header">
+    <div class="header-inner">
+      <!-- Zone 1: Brand Wordmark -->
+      <a href="#" class="brand-link" id="brandHomeLink">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
+          </svg>
+        </div>
+        <span>SplitFlow</span>
+      </a>
+
+      <!-- Zone 2: Navigation Links / Segmented Tabs (Desktop & Tablet) -->
+      <nav class="nav-tabs desktop-nav-tabs" aria-label="Main Navigation">
+        <button type="button" class="nav-tab-btn active" data-tab="calculator">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="2" width="16" height="20" rx="2"/>
+            <line x1="8" y1="6" x2="16" y2="6"/>
+            <line x1="16" y1="14" x2="16" y2="18"/>
+            <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>
+          </svg>
+          <span>Calculator</span>
+        </button>
+        <button type="button" class="nav-tab-btn" data-tab="dashboard">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span>Expenses</span>
+        </button>
+        <button type="button" class="nav-tab-btn" data-tab="groups">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>Groups</span>
+        </button>
+      </nav>
+
+      <!-- Zone 3: Primary Actions (Currency Select, Group Switcher, Theme Toggle) -->
+      <div class="header-actions">
+        <!-- Global Currency Selector -->
+        <div class="group-select-wrap">
+          <select id="currencySelect" class="group-select currency-select" aria-label="Select Currency">
+            <!-- Dynamically populated -->
+          </select>
+          <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+
+        <!-- Group Selector -->
+        <div class="group-select-wrap">
+          <select id="headerGroupSelect" class="group-select" aria-label="Active Group Selector">
+            <!-- Dynamically populated -->
+          </select>
+          <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+
+        <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle Dark/Light Mode" title="Toggle theme">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Content Container -->
+  <main class="main-content">
+    
+    <!-- ====================================================================
+         VIEW 1: SPLIT CALCULATOR
+         ==================================================================== -->
+    <section id="view-calculator" class="view-section active">
+      <div class="calculator-grid">
+        
+        <!-- Left Column: Interactive Form -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/>
+                  <polyline points="10 9 9 9 8 9"/>
+                </svg>
+                <span>Bill & Occasion Details</span>
+              </h2>
+              <p class="card-subtitle">Specify event, location, total amount, and who is splitting</p>
+            </div>
+            <button type="button" class="btn-secondary" id="loadGroupMembersBtn" style="font-size: 0.78rem; padding: 0.35rem 0.65rem;">
+              Fill from Group
+            </button>
+          </div>
+
+          <form id="billForm" onsubmit="return false;">
+            <!-- Occasion & Place -->
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="occasionInput" class="form-label">Occasion / Event</label>
+                <input type="text" id="occasionInput" class="form-input" placeholder="e.g. Dinner Celebration" />
+              </div>
+              <div class="form-group">
+                <label for="placeInput" class="form-label">Location / Place Spent</label>
+                <input type="text" id="placeInput" class="form-input" placeholder="e.g. Osteria Mozza, Downtown" />
+              </div>
+            </div>
+
+            <!-- Date & Bill Amount -->
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="baseAmountInput" class="form-label">Bill Amount *</label>
+                <div class="input-affix-wrap">
+                  <span class="input-affix currency-affix">$</span>
+                  <input type="number" id="baseAmountInput" class="form-input has-affix base-amount-input" step="0.01" min="0" placeholder="0.00" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="numPeopleInput" class="form-label">People Count *</label>
+                <input type="number" id="numPeopleInput" class="form-input" min="1" max="50" value="4" />
+              </div>
+
+              <div class="form-group">
+                <label for="dateInput" class="form-label">Expense Date</label>
+                <input type="date" id="dateInput" class="form-input" />
+              </div>
+            </div>
+
+            <!-- Tip / Gratuity / Tax Selection -->
+            <div class="form-group">
+              <label class="form-label">Tip / Gratuity (Optional)</label>
+              <div class="tip-selector">
+                <button type="button" class="tip-pill" data-tip="0">0%</button>
+                <button type="button" class="tip-pill" data-tip="10">10%</button>
+                <button type="button" class="tip-pill" data-tip="15">15%</button>
+                <button type="button" class="tip-pill active" data-tip="18">18%</button>
+                <button type="button" class="tip-pill" data-tip="20">20%</button>
+                <button type="button" class="tip-pill" data-tip="custom">Custom</button>
+              </div>
+              <div id="customTipWrap" style="display: none; margin-top: 0.5rem;">
+                <div class="input-affix-wrap" style="max-width: 180px;">
+                  <span class="input-affix currency-affix">$</span>
+                  <input type="number" id="customTipInput" class="form-input has-affix" step="0.01" min="0" placeholder="0.00" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Participants List -->
+            <div class="form-group">
+              <div class="participants-box">
+                <div class="participants-header">
+                  <span class="form-label" style="margin-bottom: 0;">Participants & Payer</span>
+                  <button type="button" class="btn-secondary" id="addParticipantBtn" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;">
+                    + Add Person
+                  </button>
+                </div>
+                <div id="participantsList" class="participants-list">
+                  <!-- Dynamically populated -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Split Proportions Mode Bar -->
+            <div class="form-group">
+              <label class="form-label">Split Method</label>
+              <div class="split-modes">
+                <button type="button" class="split-mode-btn active" data-mode="equal">Equal Split</button>
+                <button type="button" class="split-mode-btn" data-mode="percentage">Custom %</button>
+                <button type="button" class="split-mode-btn" data-mode="custom">Custom Amount</button>
+                <button type="button" class="split-mode-btn" data-mode="itemized">Itemized Receipt</button>
+              </div>
+
+              <!-- Custom % and Custom $ container -->
+              <div id="customSplitSection" class="custom-split-container">
+                <div id="customSplitRows"></div>
+                <div id="customSplitSummary" style="margin-top: 0.75rem;"></div>
+              </div>
+
+              <!-- Itemized Receipt Breakdown container -->
+              <div id="itemizedSection" class="itemized-container">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+                  <span style="font-size: 0.85rem; font-weight: 600;">Receipt Line Items</span>
+                  <button type="button" class="btn-secondary" id="addItemBtn" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;">
+                    + Add Item
+                  </button>
+                </div>
+                <div id="itemizedRows"></div>
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">
+                  Items are split equally among selected persons. Tax and tips are allocated proportionally.
+                </p>
+              </div>
+            </div>
+
+            <!-- Description / Receipt Notes Box -->
+            <div class="form-group">
+              <label for="descriptionInput" class="form-label">Description / Receipt Notes</label>
+              <textarea id="descriptionInput" class="form-input form-textarea" placeholder="Add receipt breakdown notes, item details, or transfer instructions..."></textarea>
+            </div>
+
+            <!-- Form Action Buttons -->
+            <div class="button-stack">
+              <button type="button" class="btn-primary" id="calculateBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+                <span>Calculate & View Breakdown</span>
+              </button>
+              <button type="button" class="btn-secondary" id="saveExpenseBtn" title="Save to group ledger history">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                  <polyline points="17 21 17 13 7 13 7 21"/>
+                  <polyline points="7 3 7 8 15 8"/>
+                </svg>
+                <span>Save Bill</span>
+              </button>
+              <button type="button" class="btn-secondary" id="resetFormBtn" title="Reset form">
+                Reset
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right Column: Live Calculated Shares / Validation Alert -->
+        <div id="resultsCard" class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <span>Exact Share Breakdown</span>
+              </h2>
+              <p class="card-subtitle">Real-time calculations with cent-precision allocation</p>
+            </div>
+          </div>
+
+          <!-- Empty / Zero / Negative Bill Validation Alert Message (CRITICAL USER REQUIREMENT) -->
+          <div id="validationAlert" class="validation-message-box">
+            <div class="validation-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <h3 class="validation-title">Bill Amount Missing or Zero</h3>
+            <p class="validation-desc">Please enter a valid bill amount greater than 0 to split. Negative or zero bills cannot be processed.</p>
+          </div>
+
+          <!-- Results Container (Shown when inputs are strictly valid) -->
+          <div id="resultsContainer" class="results-container">
+            <!-- Top Summary Banner -->
+            <div class="results-banner">
+              <div class="banner-stats">
+                <div>
+                  <div class="banner-stat-label">Total Bill</div>
+                  <div id="resTotalBill" class="banner-stat-value tabular-nums">$0.00</div>
+                </div>
+                <div>
+                  <div class="banner-stat-label">Participants</div>
+                  <div id="resTotalPeople" class="banner-stat-value tabular-nums">0</div>
+                </div>
+                <div>
+                  <div class="banner-stat-label">Per Person</div>
+                  <div id="resPerPerson" class="banner-stat-value highlight tabular-nums">$0.00</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cent Audit Verification Statement -->
+            <div class="cent-verification-bar">
+              <span id="centAuditText">✓ Cent-accurate: Shares add up exactly to total bill</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+
+            <!-- Individual Participant Cards List -->
+            <div>
+              <div class="form-label" style="margin-bottom: 0.5rem;">Who Pays What</div>
+              <div id="sharesList" class="shares-list">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+
+            <!-- Settlement Transfers Card (Who pays who) -->
+            <div id="settlementCard" class="settlement-card">
+              <div class="settlement-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="17" y1="7" x2="7" y2="17"/>
+                  <polyline points="17 17 17 7 7 7"/>
+                </svg>
+                <span>Direct Settlement Plan</span>
+              </div>
+              <div id="settlementList" class="settlement-list">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+
+            <!-- Export & Share Buttons -->
+            <div class="button-stack" style="margin-top: 0.5rem;">
+              <button type="button" class="btn-primary" id="exportPdfBtn" style="background: var(--bg-surface-secondary); color: var(--text-primary); border: 1px solid var(--border-subtle);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M6 9V2h12v7"/>
+                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                  <rect x="6" y="14" width="12" height="8"/>
+                </svg>
+                <span>Export Report to PDF</span>
+              </button>
+              <button type="button" class="btn-secondary" id="copySummaryBtn" title="Copy text summary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span>Copy Summary</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 2: SUMMARY DASHBOARD & EXPENSE LEDGER OVER TIME
+         ==================================================================== -->
+    <section id="view-dashboard" class="view-section">
+      <!-- 4 Overview Metric Cards -->
+      <div class="stats-overview-grid">
+        <div class="stat-metric-card">
+          <div class="stat-metric-title">Total Shared Spend</div>
+          <div id="metricTotalSpend" class="stat-metric-value tabular-nums">$0.00</div>
+          <div class="stat-metric-sub">Cumulative group spending</div>
+        </div>
+
+        <div class="stat-metric-card">
+          <div class="stat-metric-title">Total Bills Split</div>
+          <div id="metricTotalBills" class="stat-metric-value tabular-nums">0</div>
+          <div class="stat-metric-sub">Recorded ledger events</div>
+        </div>
+
+        <div class="stat-metric-card">
+          <div class="stat-metric-title">Average Bill Size</div>
+          <div id="metricAvgBill" class="stat-metric-value tabular-nums">$0.00</div>
+          <div class="stat-metric-sub">Per shared occasion</div>
+        </div>
+
+        <div class="stat-metric-card">
+          <div class="stat-metric-title">Active Group Total</div>
+          <div id="metricGroupBalance" class="stat-metric-value tabular-nums">$0.00</div>
+          <div class="stat-metric-sub">For currently chosen group</div>
+        </div>
+      </div>
+
+      <!-- History List & Filter Toolbar -->
+      <div class="card">
+        <div class="toolbar-row">
+          <div class="search-input-wrap">
+            <input type="text" id="historySearchInput" class="form-input" placeholder="Search by occasion, location, or payer..." />
+          </div>
+          <div style="display: flex; gap: 0.6rem; align-items: center; width: 100%; justify-content: flex-end;">
+            <select id="historyFilterGroup" class="group-select" style="max-width: 180px;">
+              <option value="all">All Groups</option>
+            </select>
+            <button type="button" class="btn-secondary" id="exportDashboardReportBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Export PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="historyList" class="history-list">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 3: GROUPS MANAGEMENT
+         ==================================================================== -->
+    <section id="view-groups" class="view-section">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <div>
+          <h2 style="font-size: 1.25rem; font-weight: 700;">Expense Groups</h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Organize recurring splits for trips, flatmates, or dining circles</p>
+        </div>
+        <button type="button" class="btn-primary" id="newGroupBtn" style="width: auto; padding: 0.6rem 1rem;">
+          + Create New Group
+        </button>
+      </div>
+
+      <div id="groupsGrid" class="groups-grid">
+        <!-- Dynamically populated -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar (Appears on mobile <= 640px) -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <button type="button" class="mobile-nav-btn active" data-tab="calculator">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="4" y="2" width="16" height="20" rx="2"/>
+        <line x1="8" y1="6" x2="16" y2="6"/>
+        <line x1="16" y1="14" x2="16" y2="18"/>
+        <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>
+      </svg>
+      <span>Split</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="dashboard">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="20" x2="18" y2="10"/>
+        <line x1="12" y1="20" x2="12" y2="4"/>
+        <line x1="6" y1="20" x2="6" y2="14"/>
+      </svg>
+      <span>Expenses</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="groups">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      <span>Groups</span>
+    </button>
+  </nav>
+
+  <!-- Create New Group Modal Dialog -->
+  <div id="newGroupModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Create New Group</h3>
+        <button type="button" id="closeNewGroupModalBtn" class="close-modal-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label for="newGroupNameInput" class="form-label">Group Name *</label>
+        <input type="text" id="newGroupNameInput" class="form-input" placeholder="e.g. Summer Road Trip, Apartment 5" />
+      </div>
+
+      <div class="form-group">
+        <label for="newGroupMembersInput" class="form-label">Member Names (Comma separated)</label>
+        <textarea id="newGroupMembersInput" class="form-input form-textarea" placeholder="Alex, Jordan, Taylor, Sam"></textarea>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem;">
+        <button type="button" class="btn-primary" id="saveNewGroupBtn" style="width: auto; padding: 0.6rem 1.2rem;">
+          Create Group
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Vanilla Script -->
+  <script src="./SplitFlow.js"></script>
+</body>
+</html>
